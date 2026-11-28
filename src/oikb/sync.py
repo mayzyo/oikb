@@ -277,8 +277,7 @@ def _run_sync_inner(
     if not added and not modified and not deleted and not mkdir and not rmdir:
         return result
 
-    # ── 4. Cleanup stale files ─────────────────────────────────
-    # ── 5. Create missing directories ──────────────────────────
+    # ── 4. Create missing directories ──────────────────────────
     for dir_path in mkdir:
         check_stop()
         segments = dir_path.split("/")
@@ -293,7 +292,7 @@ def _run_sync_inner(
         directory_map[dir_path] = resp.get("id", "")
         result.dirs_created += 1
 
-    # ── 6. Upload files ────────────────────────────────────────
+    # ── 5. Upload files ────────────────────────────────────────
     manifest_by_key = {(e.path, e.filename): e for e in manifest}
 
     files_to_upload = [
@@ -428,6 +427,7 @@ def _run_sync_inner(
             for i, (entry, change_type) in enumerate(files_to_upload, 1):
                 _tally(_upload_one(i, entry, change_type, None, None))
 
+    # ── 6. Cleanup stale files ─────────────────────────────────
     # A partial run is not authoritative enough to remove unrelated old data.
     if not result.errors and not result.warnings and (deleted or rmdir):
         check_stop()
